@@ -43,7 +43,7 @@ class EditProfile extends Component
             'birthday' => ['nullable', 'date', 'before_or_equal:today'],
             'city' => ['nullable', 'string', 'max:255'],
             'bio' => ['nullable', 'string', 'max:1000'],
-            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
         ]);
 
         $user = auth()->user();

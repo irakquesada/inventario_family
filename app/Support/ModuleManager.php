@@ -8,6 +8,7 @@ use App\Models\User;
 class ModuleManager
 {
     public const MODULES = [
+        'recipes' => ['label' => 'Recetario', 'description' => 'Recetas privadas y recetario compartido por el equipo.'],
         'inventory' => ['label' => 'Inventario y compras', 'description' => 'Productos, almacenes, movimientos, lotes, proveedores, compras, conteos y etiquetas.'],
         'landing' => ['label' => 'Landing y catálogo público', 'description' => 'Web pública, catálogo, contenido, reseñas mediante QR y configuración de la landing.'],
         'reservations' => ['label' => 'Reservas', 'description' => 'Agenda, recursos, horarios, solicitudes públicas y configuración de reservas.'],

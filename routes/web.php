@@ -47,11 +47,13 @@ use App\Livewire\People\ScheduleOverview;
 use App\Livewire\People\TimeClock;
 use App\Livewire\Profile\EditProfile;
 use App\Livewire\Profile\NotificationSettings;
+use App\Livewire\Profile\Wall;
 use App\Livewire\Public\LandingPage;
 use App\Livewire\Public\OrderTracking;
 use App\Livewire\Public\ProductCatalog;
 use App\Livewire\Public\SubmitRentalRequest;
 use App\Livewire\Public\SubmitTestimonial;
+use App\Livewire\Recipes;
 use App\Livewire\Rentals\RentalsIndex;
 use App\Livewire\Reservations\ReservationSettings;
 use App\Livewire\Reservations\ReservationsIndex;
@@ -79,6 +81,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/panel', Dashboard::class)->name('dashboard');
     Route::get('/notificaciones', NotificationsIndex::class)->name('notifications.index');
     Route::get('/mi-cuenta', EditProfile::class)->name('profile.edit');
+    Route::get('/equipo/perfil/{user}', Wall::class)->name('profile.show');
+    Route::get('/recetario', Recipes::class)->middleware('module:recipes')->name('recipes.index');
     Route::get('/mi-cuenta/notificaciones', NotificationSettings::class)->name('profile.notifications');
     Route::middleware('module:inventory')->group(function (): void {
         Route::get('/inventario/productos', ProductsIndex::class)

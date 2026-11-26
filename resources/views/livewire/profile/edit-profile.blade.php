@@ -18,8 +18,10 @@
     </div>
 
     @if(session('status'))<p class="mt-5 rounded-xl bg-emerald-50 p-4 text-emerald-900">{{ session('status') }}</p>@endif
-    <form wire:submit="save" class="mt-6 grid gap-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8 lg:grid-cols-2">
-        <label class="lg:col-span-2"><span class="mb-1 block font-bold">Foto de perfil <span class="font-normal text-stone-500">(opcional)</span></span><input wire:model="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-xl border border-stone-300 bg-white p-2"><small class="mt-1 block text-stone-500">JPG, PNG o WebP, hasta 3 MB. Se mostrará recortada en formato circular.</small>@error('avatar')<span class="text-sm text-red-700">{{ $message }}</span>@enderror @if($existingAvatarPath)<button type="button" wire:click="removeAvatar" wire:confirm="¿Quitar tu foto de perfil?" class="mt-3 text-sm font-bold text-red-700">Eliminar foto actual</button>@endif</label>
+    <a href="{{ route('profile.show', auth()->user()) }}" class="mt-5 inline-block rounded-xl border border-stone-300 px-4 py-2 font-semibold">Ver mi perfil y publicar</a>
+    <form wire:submit="save" x-data="{avatarBusy: false}" @avatar-busy="avatarBusy = $event.detail.busy" @submit.capture="if (avatarBusy) { $event.preventDefault(); $event.stopImmediatePropagation() }" class="mt-6 grid gap-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8 lg:grid-cols-2">
+        <x-avatar-upload />
+        @if($existingAvatarPath)<button type="button" wire:click="removeAvatar" wire:confirm="¿Quitar tu foto de perfil?" class="text-left text-sm font-bold text-red-700 dark:text-red-300 lg:col-span-2">Eliminar foto actual</button>@endif
         <label><span class="mb-1 block font-bold">Nombre visible</span><input wire:model="name" autocomplete="name" class="w-full rounded-xl border border-stone-300 px-3 py-2.5">@error('name')<span class="text-sm text-red-700">{{ $message }}</span>@enderror</label>
         <label><span class="mb-1 block font-bold">Teléfono</span><input wire:model="phone" autocomplete="tel" class="w-full rounded-xl border border-stone-300 px-3 py-2.5">@error('phone')<span class="text-sm text-red-700">{{ $message }}</span>@enderror</label>
         <label><span class="mb-1 block font-bold">Cumpleaños</span><input wire:model="birthday" type="date" class="w-full rounded-xl border border-stone-300 px-3 py-2.5">@error('birthday')<span class="text-sm text-red-700">{{ $message }}</span>@enderror</label>
