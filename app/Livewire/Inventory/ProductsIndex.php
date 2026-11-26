@@ -253,7 +253,13 @@ class ProductsIndex extends Component
             }
         });
 
-        $this->resetForm();
+        if ($this->editingId) {
+            $this->initialLotNumber = '';
+            $this->initialExpiryDate = '';
+            $this->edit($this->editingId);
+        } else {
+            $this->resetForm();
+        }
         session()->flash('status', 'Producto guardado correctamente.');
     }
 

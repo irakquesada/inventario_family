@@ -42,6 +42,8 @@ class Recipes extends Component
 
     public array $contributors = [];
 
+    public string $contributorSearch = '';
+
     public function boot(): void
     {
         abort_unless(auth()->user()?->is_active && app(ModuleManager::class)->enabled('recipes'), 404);
@@ -60,7 +62,7 @@ class Recipes extends Component
     public function edit(?int $id = null): void
     {
         $this->resetValidation();
-        $this->reset(['recipeId', 'title', 'servings', 'minutes', 'ingredients', 'instructions', 'shared', 'contributors']);
+        $this->reset(['recipeId', 'title', 'servings', 'minutes', 'ingredients', 'instructions', 'shared', 'contributors', 'contributorSearch']);
         if ($id !== null) {
             $recipe = $this->mine()->findOrFail($id);
             $this->fill($recipe->only(['title', 'ingredients', 'instructions']));
@@ -107,6 +109,22 @@ class Recipes extends Component
         $this->resetPage();
     }
 
+    public function addContributor(int $id): void
+    {
+        if (! $this->editing || count($this->contributors) >= 30 || in_array((string) $id, array_map('strval', $this->contributors), true)) {
+            return;
+        }
+
+        User::query()->where('is_active', true)->whereKeyNot(auth()->id())->findOrFail($id);
+        $this->contributors[] = (string) $id;
+        $this->contributorSearch = '';
+    }
+
+    public function removeContributor(int $id): void
+    {
+        $this->contributors = array_values(array_filter($this->contributors, fn ($value) => (string) $value !== (string) $id));
+    }
+
     private function mine()
     {
         return Recipe::query()->where('user_id', auth()->id());
@@ -118,7 +136,11 @@ class Recipes extends Component
 
         return view('livewire.recipes', [
             'recipes' => $query->with(['author', 'collaborators'])->when($this->search, fn ($q) => $q->where('title', 'like', '%'.mb_substr($this->search, 0, 160).'%'))->latest('id')->paginate(9),
-            'colleagues' => $this->editing ? User::query()->where('is_active', true)->whereKeyNot(auth()->id())->orderBy('name')->get(['id', 'name']) : collect(),
+            'selectedColleagues' => $this->editing ? User::query()->whereKey($this->contributors)->orderBy('name')->get(['id', 'name', 'avatar_path']) : collect(),
+            'colleagues' => $this->editing && trim($this->contributorSearch) !== '' ? User::query()
+                ->where('is_active', true)->whereKeyNot(auth()->id())->whereNotIn('id', $this->contributors)
+                ->where('name', 'like', '%'.mb_substr(trim($this->contributorSearch), 0, 100).'%')
+                ->orderBy('name')->limit(10)->get(['id', 'name', 'avatar_path']) : collect(),
         ])->layout('layouts.app', ['title' => 'Recetario']);
     }
 }

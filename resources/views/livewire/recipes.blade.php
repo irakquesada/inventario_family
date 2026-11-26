@@ -14,11 +14,30 @@
             </div>
             <x-rich-editor field="ingredients" label="Ingredientes" :value="$ingredients" />
             <x-rich-editor field="instructions" label="Preparación" :value="$instructions" />
-            <label class="block">Colaboradores
-                <select wire:model="contributors" multiple size="4" class="mt-1 block w-full rounded-xl border border-stone-300 bg-transparent p-2">
-                    @foreach($colleagues as $person)<option value="{{ $person->id }}">{{ $person->name }}</option>@endforeach
-                </select>
-            </label>
+            <div class="space-y-2">
+                <label for="contributor-search" class="block font-semibold">Colaboradores</label>
+                <div class="flex flex-wrap gap-2">
+                    @foreach($selectedColleagues as $person)
+                        <button wire:key="selected-{{ $person->id }}" type="button" wire:click="removeContributor({{ $person->id }})" aria-label="Quitar a {{ $person->name }}" class="inline-flex items-center gap-2 rounded-full bg-stone-100 py-1 pl-1 pr-3 text-sm hover:bg-stone-200">
+                            <x-user-avatar :user="$person" class="size-7 text-xs" /> {{ $person->name }} <span aria-hidden="true">×</span>
+                        </button>
+                    @endforeach
+                </div>
+                <input id="contributor-search" type="search" wire:model.live.debounce.250ms="contributorSearch" maxlength="100" placeholder="Busca a un compañero por nombre" class="w-full rounded-xl border border-stone-300 bg-transparent p-2">
+                @if(trim($contributorSearch) !== '')
+                    <ul class="max-h-56 divide-y divide-stone-300 overflow-y-auto rounded-xl border border-stone-300">
+                        @forelse($colleagues as $person)
+                            <li wire:key="candidate-{{ $person->id }}">
+                                <button type="button" wire:click="addContributor({{ $person->id }})" class="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-stone-100">
+                                    <x-user-avatar :user="$person" class="size-8 text-xs" /> {{ $person->name }} <span class="ml-auto text-sm font-bold">Añadir</span>
+                                </button>
+                            </li>
+                        @empty
+                            <li class="p-3 text-sm">No se encontraron compañeros disponibles.</li>
+                        @endforelse
+                    </ul>
+                @endif
+            </div>
             <label class="flex items-center gap-2"><input type="checkbox" wire:model="shared"> Añadir al recetario general</label>
             @if($errors->any())<ul class="text-sm text-red-600 dark:text-red-300">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif
             <div class="flex flex-wrap gap-3"><button class="rounded-xl bg-orange-700 px-5 py-2 font-bold text-white" wire:loading.attr="disabled">Guardar receta</button><button type="button" wire:click="$set('editing', false)" class="rounded-xl border border-stone-300 px-5 py-2">Cancelar</button></div>

@@ -25,6 +25,9 @@ class Wall extends Component
 
     public ?int $thread = null;
 
+    #[Locked]
+    public ?int $reactionPostId = null;
+
     public string $colleagueSearch = '';
 
     #[Locked]
@@ -57,6 +60,7 @@ class Wall extends Component
     {
         abort_unless($this->profileId === auth()->id(), 403);
         $this->post($id)->delete();
+        $this->closeReactions();
         $this->resetPage();
     }
 
@@ -114,7 +118,25 @@ class Wall extends Component
             ->where('name', 'like', '%'.$term.'%')->orderBy('name')->limit(12)
             ->get(['id', 'name', 'avatar_path']);
 
-        return view('livewire.profile.wall', compact('profile', 'posts', 'discussion', 'colleagues'))->layout('layouts.app', ['title' => $profile->name]);
+        $reactors = $this->reactionPostId === null ? null : User::query()
+            ->join('profile_reactions', 'users.id', '=', 'profile_reactions.user_id')
+            ->where('profile_reactions.profile_post_id', $this->reactionPostId)
+            ->orderBy('users.name')->orderBy('users.id')
+            ->paginate(12, ['users.id', 'users.name', 'users.avatar_path', 'users.is_active', 'profile_reactions.liked'], 'reactors');
+
+        return view('livewire.profile.wall', compact('profile', 'posts', 'discussion', 'colleagues', 'reactors'))->layout('layouts.app', ['title' => $profile->name]);
+    }
+
+    public function showReactions(int $id): void
+    {
+        $this->reactionPostId = $this->post($id)->id;
+        $this->resetPage('reactors');
+    }
+
+    public function closeReactions(): void
+    {
+        $this->reactionPostId = null;
+        $this->resetPage('reactors');
     }
 
     public function openThread(int $id): void

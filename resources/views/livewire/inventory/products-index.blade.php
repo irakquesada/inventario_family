@@ -80,7 +80,7 @@
         <label class="flex items-start gap-2 rounded-xl bg-blue-50 p-3"><input wire:model="isRentable" type="checkbox" class="mt-1"><span><strong class="block">Producto alquilable</strong><span class="text-sm text-stone-600">Permite asignarle tarifas y controlar salida, devolución y disponibilidad en el módulo Alquileres.</span></span></label>
         <label class="flex items-start gap-2"><input wire:model="featuredOnLanding" type="checkbox" class="mt-1"><span><strong class="block">Mostrar en la landing</strong><span class="text-sm text-stone-600">Lo incluye en productos destacados y, si tiene foto, en el carrusel.</span></span></label>@error('featuredOnLanding')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         <label class="flex items-start gap-2"><input wire:model="notifyLowStock" type="checkbox" class="mt-1"><span><strong class="block">Avisar por stock bajo</strong><span class="text-sm text-stone-600">Genera una alerta al cruzar el stock mínimo.</span></span></label>
-        <div class="flex gap-2"><button class="rounded-xl bg-orange-700 px-4 py-2.5 font-semibold text-white">Guardar</button>@if($editingId)<button type="button" wire:click="resetForm" class="rounded-xl border border-stone-300 px-4 py-2.5">Cancelar</button>@endif</div>
+        <div class="flex gap-2"><button class="rounded-xl bg-orange-700 px-4 py-2.5 font-semibold text-white">Guardar</button>@if($editingId)<button type="button" wire:click="resetForm" class="rounded-xl border border-stone-300 px-4 py-2.5">Cerrar edición</button>@endif</div>
     </form>
     @endcan
     </div>

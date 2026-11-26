@@ -11,11 +11,7 @@
     </div>
     <header class="rounded-3xl border border-stone-300 bg-white p-6 dark:border-stone-700 dark:bg-stone-900 sm:p-8">
         <div class="flex flex-wrap items-center gap-5">
-            @if($profile->avatar_path)
-                <img src="{{ asset('storage/'.$profile->avatar_path) }}" alt="" class="size-24 rounded-full object-cover">
-            @else
-                <span aria-hidden="true" class="grid size-24 place-items-center rounded-full bg-orange-100 text-3xl font-bold text-orange-900">{{ mb_strtoupper(mb_substr($profile->name, 0, 1)) }}</span>
-            @endif
+            <x-user-avatar :user="$profile" class="size-20 text-3xl sm:size-24" />
             <div class="min-w-0 flex-1"><h1 class="break-words text-3xl font-black">{{ $profile->name }}</h1><p class="mt-1 break-words">{{ $profile->city }}</p></div>
         </div>
         @if($profile->bio)<p class="mt-5 whitespace-pre-wrap break-words text-stone-600 dark:text-stone-300">{{ $profile->bio }}</p>@endif
@@ -38,8 +34,13 @@
             <div class="flex flex-wrap gap-2 border-t border-stone-300 pt-3 text-sm font-semibold">
                 @foreach([true, false] as $liked)
                     @php($selected = $post->reactions->isNotEmpty() && (bool) $post->reactions->first()->liked === $liked)
-                    <button wire:click="react({{ $post->id }}, {{ $liked ? 'true' : 'false' }})" aria-pressed="{{ $selected ? 'true' : 'false' }}" class="rounded-lg border border-stone-300 px-3 py-2 {{ $selected ? 'bg-orange-800 text-white' : '' }}">{{ $liked ? 'Me gusta' : 'No me gusta' }} · {{ $liked ? $post->likes : $post->dislikes }}</button>
+                    <button wire:click="react({{ $post->id }}, {{ $liked ? 'true' : 'false' }})" aria-pressed="{{ $selected ? 'true' : 'false' }}" aria-label="{{ $liked ? 'Me gusta' : 'No me gusta' }}" title="{{ $liked ? 'Me gusta' : 'No me gusta' }}" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-stone-300 px-2.5 {{ $selected ? 'bg-orange-800 text-white' : '' }}">
+                        <x-reaction-icon :liked="$liked" /> {{ $liked ? $post->likes : $post->dislikes }}
+                    </button>
                 @endforeach
+                @if($post->likes + $post->dislikes > 0)
+                    <button wire:click="showReactions({{ $post->id }})" aria-haspopup="dialog" class="px-2 underline">Ver reacciones</button>
+                @endif
                 <button wire:click="openThread({{ $post->id }})" aria-expanded="{{ $thread === $post->id ? 'true' : 'false' }}" class="rounded-lg border border-stone-300 px-3 py-2">Comentarios · {{ $post->comments_count }}</button>
                 @if($profile->id === auth()->id())<button wire:click="removePost({{ $post->id }})" wire:confirm="¿Eliminar la publicación y sus comentarios?" class="px-3 py-2 text-red-700 dark:text-red-300">Eliminar</button>@endif
             </div>
@@ -65,4 +66,27 @@
         <p class="rounded-xl border border-dashed border-stone-300 p-6">Todavía no hay publicaciones.</p>
     @endforelse
     {{ $posts->links() }}
+    @if($reactors !== null)
+        <dialog wire:key="reactions-{{ $reactionPostId }}" x-data x-init="$nextTick(() => $el.showModal())" @close="$wire.closeReactions()" aria-labelledby="reactions-title" class="m-auto max-h-[85dvh] w-11/12 max-w-md overflow-y-auto rounded-2xl bg-white p-5 text-stone-900 shadow-xl backdrop:bg-black/60">
+            <header class="mb-4 flex items-center justify-between gap-3">
+                <h2 id="reactions-title" class="text-xl font-black">Reacciones</h2>
+                <button type="button" autofocus @click="$el.closest('dialog').close()" class="rounded-lg border border-stone-300 px-3 py-2">Cerrar</button>
+            </header>
+            <ul class="mb-4 divide-y divide-stone-300">
+                @forelse($reactors as $person)
+                    <li class="flex items-center justify-between gap-3 py-2">
+                        @if($person->is_active)
+                            <x-colleague :user="$person" />
+                        @else
+                            <span class="inline-flex items-center gap-2"><x-user-avatar :user="$person" class="size-8 text-xs" />{{ $person->name }}</span>
+                        @endif
+                        <span class="flex items-center gap-2 text-sm"><x-reaction-icon :liked="(bool) $person->liked" /><span class="sr-only">{{ $person->liked ? 'Me gusta' : 'No me gusta' }}</span></span>
+                    </li>
+                @empty
+                    <li>Todavía no hay reacciones.</li>
+                @endforelse
+            </ul>
+            {{ $reactors->links() }}
+        </dialog>
+    @endif
 </section>

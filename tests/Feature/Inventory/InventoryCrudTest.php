@@ -72,9 +72,14 @@ class InventoryCrudTest extends TestCase
         $component->call('edit', $product->id)
             ->set('name', 'Agua mineral 500 ml')
             ->call('save')
+            ->assertHasNoErrors()
+            ->assertSet('editingId', $product->id)
+            ->assertSet('name', 'Agua mineral 500 ml')
+            ->set('description', 'Segunda edición')
+            ->call('save')
             ->assertHasNoErrors();
 
-        $this->assertDatabaseHas('products', ['id' => $product->id, 'name' => 'Agua mineral 500 ml']);
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'name' => 'Agua mineral 500 ml', 'description' => 'Segunda edición']);
     }
 
     public function test_new_product_can_record_auditable_opening_stock(): void

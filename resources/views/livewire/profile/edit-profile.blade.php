@@ -2,15 +2,7 @@
     <div class="overflow-hidden rounded-3xl bg-gradient-to-br from-stone-950 via-stone-900 to-orange-950 text-white shadow-xl">
         <div class="grid gap-8 p-6 sm:p-10 lg:grid-cols-[18rem_1fr] lg:items-center">
             <div class="text-center">
-                <div class="mx-auto grid size-40 place-items-center overflow-hidden rounded-full border-4 border-white/20 bg-orange-700 text-6xl font-black shadow-2xl">
-                    @if($avatar)
-                        <img src="{{ $avatar->temporaryUrl() }}" alt="Vista previa" class="h-full w-full object-cover">
-                    @elseif($existingAvatarPath && Storage::disk('public')->exists($existingAvatarPath))
-                        <img src="{{ Storage::disk('public')->url($existingAvatarPath) }}" alt="Foto de {{ $name }}" class="h-full w-full object-cover">
-                    @else
-                        {{ mb_strtoupper(mb_substr($name, 0, 1)) }}
-                    @endif
-                </div>
+                <x-user-avatar :user="auth()->user()" :name="$name" :preview="$avatar?->temporaryUrl()" class="mx-auto size-32 border-4 border-white/20 text-5xl shadow-2xl sm:size-40" />
                 <p class="mt-4 text-sm text-stone-300">Tu espacio personal dentro de {{ config('brand.name') }}</p>
             </div>
             <div><p class="text-sm font-bold uppercase tracking-[.2em] text-orange-300">Mi cuenta</p><h1 class="mt-2 text-4xl font-black">Hola, {{ $name }}</h1><p class="mt-4 max-w-2xl leading-7 text-stone-300">Personaliza cómo te ve el equipo. Estos datos son opcionales y no sustituyen tu expediente laboral protegido.</p><div class="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4"><span class="text-xs uppercase tracking-wide text-stone-400">Correo de acceso</span><strong class="mt-1 block">{{ auth()->user()->email }}</strong></div></div>
