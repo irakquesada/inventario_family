@@ -21,6 +21,9 @@
                     <div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><strong class="text-lg">{{ $data['title'] ?? $data['product_name'] ?? $kinds[$data['kind'] ?? ''] ?? 'Notificación' }}</strong><span class="rounded-full px-2 py-0.5 text-xs font-bold {{ $notification->read_at ? 'bg-stone-100 text-stone-600' : 'bg-amber-200 text-amber-900' }}">{{ $notification->read_at ? 'Vista' : 'Pendiente' }}</span></div><p class="mt-2 leading-6 text-stone-700">{{ $data['message'] ?? 'Tienes una nueva notificación.' }}</p><p class="mt-3 text-xs text-stone-500">Recibida {{ $notification->created_at->format('d/m/Y H:i') }}@if($notification->read_at) · Vista {{ $notification->read_at->format('d/m/Y H:i') }}@endif</p></div>
                     @if($notification->read_at)<button wire:click="markUnread('{{ $notification->id }}')" class="shrink-0 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-semibold">Marcar pendiente</button>@else<button wire:click="markRead('{{ $notification->id }}')" class="shrink-0 rounded-xl bg-stone-900 px-3 py-2 text-sm font-semibold text-white">Marcar como vista</button>@endif
                 </div>
+                @if(($data['kind'] ?? '') === 'team_event' && app(App\Support\ModuleManager::class)->enabled('calendar'))
+                    <a href="{{ route('team.calendar', ['fecha' => $data['event_date'] ?? null]) }}" class="mt-2 inline-block text-sm font-bold underline">Abrir calendario</a>
+                @endif
             </article>
         @empty
             <div class="rounded-2xl border border-stone-200 bg-white p-10 text-center"><strong class="text-lg">No hay resultados</strong><p class="mt-2 text-stone-500">Prueba con otro texto o cambia los filtros.</p></div>

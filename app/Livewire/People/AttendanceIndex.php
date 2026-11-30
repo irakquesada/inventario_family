@@ -75,6 +75,7 @@ class AttendanceIndex extends Component
         $this->correctionOut = $entry->clocked_out_at?->format('Y-m-d\TH:i') ?? '';
         $this->correctionReason = '';
         $this->resetValidation();
+        $this->dispatch('attendance-form-opened', form: 'edit');
     }
 
     public function openCreateEntry(): void
@@ -86,6 +87,7 @@ class AttendanceIndex extends Component
         $this->entryOut = '';
         $this->entryReason = '';
         $this->resetValidation();
+        $this->dispatch('attendance-form-opened', form: 'add');
     }
 
     public function createEntry(ManageTimeEntry $manager): void

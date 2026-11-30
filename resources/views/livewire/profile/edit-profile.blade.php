@@ -11,6 +11,7 @@
 
     @if(session('status'))<p class="mt-5 rounded-xl bg-emerald-50 p-4 text-emerald-900">{{ session('status') }}</p>@endif
     <a href="{{ route('profile.show', auth()->user()) }}" class="mt-5 inline-block rounded-xl border border-stone-300 px-4 py-2 font-semibold">Ver mi perfil y publicar</a>
+    <x-profile-team-links />
     <form wire:submit="save" x-data="{avatarBusy: false}" @avatar-busy="avatarBusy = $event.detail.busy" @submit.capture="if (avatarBusy) { $event.preventDefault(); $event.stopImmediatePropagation() }" class="mt-6 grid gap-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8 lg:grid-cols-2">
         <x-avatar-upload />
         @if($existingAvatarPath)<button type="button" wire:click="removeAvatar" wire:confirm="¿Quitar tu foto de perfil?" class="text-left text-sm font-bold text-red-700 dark:text-red-300 lg:col-span-2">Eliminar foto actual</button>@endif

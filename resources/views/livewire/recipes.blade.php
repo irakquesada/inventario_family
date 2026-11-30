@@ -47,7 +47,10 @@
         @foreach(['shared' => 'Recetario general', 'mine' => 'Mis recetas'] as $key => $label)
             <button wire:click="$set('scope', '{{ $key }}')" aria-pressed="{{ $scope === $key ? 'true' : 'false' }}" class="rounded-full border border-stone-300 px-4 py-2 font-semibold {{ $scope === $key ? 'bg-orange-800 text-white' : '' }}">{{ $label }}</button>
         @endforeach
-        <input type="search" wire:model.live.debounce.300ms="search" aria-label="Buscar recetas" placeholder="Buscar por nombre" class="min-w-0 flex-1 rounded-xl border border-stone-300 bg-transparent p-2">
+        <label class="basis-full text-sm font-semibold sm:min-w-56 sm:basis-auto sm:flex-1">
+            Buscar recetas
+            <input type="search" wire:model.live.debounce.300ms="search" placeholder="Buscar por nombre" class="mt-1 block w-full min-w-0 rounded-xl border border-stone-300 bg-white p-3 font-normal dark:border-stone-600">
+        </label>
     </div>
     <div class="grid items-start gap-4 lg:grid-cols-2">
         @forelse($recipes as $recipe)

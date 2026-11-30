@@ -8,6 +8,7 @@ use App\Models\User;
 class ModuleManager
 {
     public const MODULES = [
+        'calendar' => ['label' => 'Calendario de equipo', 'description' => 'Eventos internos y vacaciones aprobadas por grupo de trabajo.'],
         'recipes' => ['label' => 'Recetario', 'description' => 'Recetas privadas y recetario compartido por el equipo.'],
         'inventory' => ['label' => 'Inventario y compras', 'description' => 'Productos, almacenes, movimientos, lotes, proveedores, compras, conteos y etiquetas.'],
         'landing' => ['label' => 'Landing y catálogo público', 'description' => 'Web pública, catálogo, contenido, reseñas mediante QR y configuración de la landing.'],

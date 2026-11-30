@@ -74,6 +74,7 @@ class NotificationsIndex extends Component
                 'absence_submitted' => 'Solicitudes de ausencia',
                 'absence_approved' => 'Ausencias aprobadas',
                 'absence_rejected' => 'Ausencias rechazadas',
+                'team_event' => 'Eventos de equipo',
             ],
         ])->layout('layouts.app', ['title' => 'Notificaciones']);
     }

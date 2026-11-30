@@ -1,4 +1,7 @@
 <section class="mx-auto max-w-6xl">
+    @if(app(App\Support\ModuleManager::class)->enabled('calendar'))
+        <a href="{{ route('team.calendar') }}" class="mb-3 inline-block rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold">Consultar calendario de equipo</a>
+    @endif
     <div><p class="text-sm font-semibold text-orange-700">Personal</p><h1 class="mt-1 text-3xl font-bold">Mis ausencias y vacaciones</h1><p class="mt-2 text-stone-600">Solicita días completos o permisos por horas y consulta su estado.</p></div>
     @if(session('status'))<p class="mt-4 rounded-xl bg-emerald-50 p-4 text-emerald-800">{{ session('status') }}</p>@endif @error('cancel')<p class="mt-4 rounded-xl bg-red-50 p-4 text-red-700">{{ $message }}</p>@enderror
     <div class="mt-6 grid gap-4 sm:grid-cols-3"><article class="rounded-2xl border border-stone-200 bg-white p-5"><p class="text-sm text-stone-500">Días asignados {{ now()->year }}</p><p class="mt-2 text-3xl font-black">{{ number_format($entitled,2,',','.') }}</p></article><article class="rounded-2xl border border-stone-200 bg-white p-5"><p class="text-sm text-stone-500">Días aprobados</p><p class="mt-2 text-3xl font-black">{{ number_format($used,2,',','.') }}</p></article><article class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5"><p class="text-sm text-emerald-700">Días disponibles</p><p class="mt-2 text-3xl font-black text-emerald-900">{{ number_format($remaining,2,',','.') }}</p></article></div>

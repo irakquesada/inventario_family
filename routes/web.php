@@ -44,6 +44,7 @@ use App\Livewire\People\EmployeesIndex;
 use App\Livewire\People\JobPositionsIndex;
 use App\Livewire\People\MyAbsences;
 use App\Livewire\People\ScheduleOverview;
+use App\Livewire\People\TeamCalendar;
 use App\Livewire\People\TimeClock;
 use App\Livewire\Profile\EditProfile;
 use App\Livewire\Profile\NotificationSettings;
@@ -83,6 +84,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/mi-cuenta', EditProfile::class)->name('profile.edit');
     Route::get('/equipo/perfil/{user}', Wall::class)->name('profile.show');
     Route::get('/recetario', Recipes::class)->middleware('module:recipes')->name('recipes.index');
+    Route::get('/calendario-equipo', TeamCalendar::class)->middleware('module:calendar')->name('team.calendar');
     Route::get('/mi-cuenta/notificaciones', NotificationSettings::class)->name('profile.notifications');
     Route::middleware('module:inventory')->group(function (): void {
         Route::get('/inventario/productos', ProductsIndex::class)
