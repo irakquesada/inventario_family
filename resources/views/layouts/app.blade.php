@@ -68,7 +68,7 @@
             </div>
         </div>
     </dialog>
-    <main class="mx-auto max-w-7xl px-4 py-6 print:max-w-none print:p-0 sm:px-6">{{ $slot }}</main>
+    <main class="mx-auto max-w-7xl px-4 py-6 print:max-w-none print:p-0 sm:px-6">@isset($slot){{ $slot }}@else @yield('slot')@endisset</main>
     <footer class="mt-12 border-t border-stone-200 bg-white print:hidden">
         <div class="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-4 py-6 text-sm text-stone-600 sm:flex-row sm:px-6">
             <p>© {{ now()->year }} {{ config('brand.name') }}</p>

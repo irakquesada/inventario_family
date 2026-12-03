@@ -4,7 +4,9 @@ namespace App\Livewire\Admin;
 
 use App\Models\Employee;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -36,6 +38,37 @@ class UsersIndex extends Component
     public function updatedSearch(): void
     {
         $this->resetPage();
+    }
+
+    public function sendVerification(int $userId): void
+    {
+        abort_unless(auth()->user()?->is_active && auth()->user()->can('users.manage'), 403);
+        $this->resetValidation('verification');
+        $user = User::query()->findOrFail($userId);
+        if (! $user->is_active || $user->hasVerifiedEmail()) {
+            $this->addError('verification', 'El envío está disponible para cuentas activas con correo sin verificar.');
+
+            return;
+        }
+
+        $cooldown = 'verify-account-email:'.$user->id;
+        if (! Cache::add($cooldown, true, 60)) {
+            $this->addError('verification', 'Espera un minuto antes de reenviar la verificación a esta cuenta.');
+
+            return;
+        }
+
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Exception $exception) {
+            Cache::forget($cooldown);
+            Log::warning('Falló el envío de verificación de correo.', ['user_id' => $user->id, 'exception' => $exception::class]);
+            $this->addError('verification', 'No se pudo enviar el correo. Comprueba el servicio de correo e inténtalo de nuevo.');
+
+            return;
+        }
+
+        session()->flash('status', 'Correo de verificación enviado a '.$user->email.'.');
     }
 
     public function save(): void

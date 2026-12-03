@@ -10,6 +10,8 @@
 
     @if(session('status'))<p class="mt-4 rounded-xl bg-emerald-50 p-3 text-emerald-800">{{ session('status') }}</p>@endif
 
+    @error('verification')<p role="alert" class="mt-4 rounded-xl bg-red-100 p-3 text-red-900">{{ $message }}</p>@enderror
+
     <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_28rem]">
         <div class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
             <div class="overflow-x-auto">
@@ -20,8 +22,13 @@
                             <tr>
                                 <td class="px-4 py-4"><strong class="block">{{ $user->name }}</strong><span class="text-stone-500">{{ $user->email }}</span>@if($user->is(auth()->user()))<span class="ml-2 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800">Tú</span>@endif</td>
                                 <td class="px-4 py-4">{{ $user->hasRole('admin') ? 'Administrador' : 'Staff' }}</td>
-                                <td class="px-4 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $user->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-700' }}">{{ $user->is_active ? 'Activo' : 'Bloqueado' }}</span></td>
-                                <td class="px-4 py-4 text-right"><button wire:click="edit({{ $user->id }})" class="font-semibold text-orange-700">Editar</button></td>
+                                <td class="px-4 py-4"><div class="flex flex-wrap gap-1.5"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $user->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-700' }}">{{ $user->is_active ? 'Activo' : 'Bloqueado' }}</span><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $user->hasVerifiedEmail() ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900' }}">{{ $user->hasVerifiedEmail() ? 'Correo verificado' : 'Correo sin verificar' }}</span></div></td>
+                                <td class="px-4 py-4 text-right"><div class="flex flex-wrap justify-end gap-3">
+                                    <button wire:click="edit({{ $user->id }})" class="font-semibold text-orange-700 dark:text-orange-300">Editar</button>
+                                    @if($user->is_active && ! $user->hasVerifiedEmail())
+                                        <button wire:click="sendVerification({{ $user->id }})" wire:confirm="¿Enviar la verificación a {{ $user->email }}?" wire:loading.attr="disabled" wire:target="sendVerification" class="rounded-lg border border-stone-300 px-2.5 py-1.5 font-semibold disabled:opacity-50">Enviar verificación</button>
+                                    @endif
+                                </div></td>
                             </tr>
                         @empty
                             <tr><td colspan="4" class="px-4 py-12 text-center text-stone-500">No hay usuarios que coincidan.</td></tr>

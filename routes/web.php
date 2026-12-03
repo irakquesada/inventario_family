@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AnalyticsExportController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\VerifyAccountEmailController;
 use App\Http\Controllers\Inventory\ProductCsvController;
 use App\Http\Controllers\Payroll\ContractDocumentController;
 use App\Http\Controllers\Payroll\PayrollPdfController;
@@ -79,6 +80,9 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
+    Route::match(['get', 'post'], '/verificar-correo/{userId}/{fingerprint}', VerifyAccountEmailController::class)
+        ->whereNumber('userId')->where('fingerprint', '[a-f0-9]{64}')
+        ->middleware('throttle:10,1')->name('verification.confirm');
     Route::get('/panel', Dashboard::class)->name('dashboard');
     Route::get('/notificaciones', NotificationsIndex::class)->name('notifications.index');
     Route::get('/mi-cuenta', EditProfile::class)->name('profile.edit');
